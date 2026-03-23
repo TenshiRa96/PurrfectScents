@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { hasAdminSession } from "@/core/admin-auth";
+import { removeProductImageByRef } from "@/core/product-image-storage";
 import {
   createServiceSupabaseClient,
   hasServiceSupabaseConfig
@@ -23,6 +24,11 @@ export async function DELETE(
 
   const { id } = await context.params;
   const supabase = createServiceSupabaseClient();
+  const { data: existingProduct } = await supabase
+    .from("products")
+    .select("image_url")
+    .eq("id", id)
+    .maybeSingle();
   const { error } = await supabase.from("products").delete().eq("id", id);
 
   if (error) {
@@ -31,6 +37,8 @@ export async function DELETE(
       { status: 500 }
     );
   }
+
+  await removeProductImageByRef(supabase, existingProduct?.image_url ?? null);
 
   return NextResponse.json({ success: true });
 }

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { hasAdminSession } from "@/core/admin-auth";
+import {
+  isImageDataUrl,
+  removeProductImageByRef,
+  uploadProductImageFromDataUrl
+} from "@/core/product-image-storage";
 import { coerceProductPayload, fromProductRow, toProductRow } from "@/core/product-helpers";
 import {
   createServiceSupabaseClient,
@@ -26,21 +31,63 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Datele produsului sunt invalide." }, { status: 400 });
   }
 
-  const supabase = createServiceSupabaseClient();
-  const { data, error } = await supabase
-    .from("products")
-    .upsert(toProductRow(product), { onConflict: "id" })
-    .select("*")
-    .single();
+  let uploadedImageRef: string | null = null;
 
-  if (error || !data) {
+  try {
+    const supabase = createServiceSupabaseClient();
+    const { data: existingProduct } = await supabase
+      .from("products")
+      .select("image_url")
+      .eq("id", product.id)
+      .maybeSingle();
+
+    const previousImage = existingProduct?.image_url ?? null;
+    let nextImage = product.image ?? null;
+
+    if (nextImage && isImageDataUrl(nextImage)) {
+      const uploadedImage = await uploadProductImageFromDataUrl(supabase, product.id, nextImage);
+      nextImage = uploadedImage.imageRef;
+      uploadedImageRef = uploadedImage.imageRef;
+    }
+
+    const { data, error } = await supabase
+      .from("products")
+      .upsert(toProductRow({ ...product, image: nextImage }), { onConflict: "id" })
+      .select("*")
+      .single();
+
+    if (error || !data) {
+      if (uploadedImageRef) {
+        await removeProductImageByRef(supabase, uploadedImageRef);
+      }
+
+      return NextResponse.json(
+        { error: "Produsul nu a putut fi salvat in Supabase." },
+        { status: 500 }
+      );
+    }
+
+    if (previousImage && previousImage !== nextImage) {
+      await removeProductImageByRef(supabase, previousImage);
+    }
+
+    return NextResponse.json({
+      product: fromProductRow(data)
+    });
+  } catch (error) {
+    if (uploadedImageRef) {
+      const supabase = createServiceSupabaseClient();
+      await removeProductImageByRef(supabase, uploadedImageRef);
+    }
+
     return NextResponse.json(
-      { error: "Produsul nu a putut fi salvat in Supabase." },
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : "Produsul nu a putut fi salvat in Supabase."
+      },
       { status: 500 }
     );
   }
-
-  return NextResponse.json({
-    product: fromProductRow(data)
-  });
 }

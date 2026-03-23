@@ -89,7 +89,7 @@ export function CheckoutPage() {
   if (!cartCount && !result) {
     return (
       <div className="section-shell py-12">
-        <div className="glass-panel rounded-[36px] p-8 text-center sm:p-10">
+        <div className="glass-panel animate-fade-up rounded-[36px] p-8 text-center sm:p-10">
           <p className="eyebrow text-[var(--mauve-deep)]">Checkout</p>
           <h1 className="mt-5 text-5xl font-semibold">Cosul este gol momentan.</h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[rgba(45,35,34,0.74)]">
@@ -107,7 +107,7 @@ export function CheckoutPage() {
   return (
     <div className="section-shell py-8 sm:py-12">
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="glass-panel rounded-[36px] p-6 sm:p-8">
+        <div className="glass-panel animate-fade-up rounded-[36px] p-6 sm:p-8">
           <p className="eyebrow text-[var(--mauve-deep)]">Finalizare fara cont</p>
           <h1 className="mt-5 text-5xl font-semibold">Comanda rapida, salvata direct in atelier.</h1>
           <p className="mt-4 text-sm leading-7 text-[rgba(45,35,34,0.74)]">
@@ -117,7 +117,7 @@ export function CheckoutPage() {
 
           {result ? (
             <div className="mt-8 space-y-4">
-              <div className="soft-panel rounded-[30px] p-6">
+              <div className="soft-panel hover-card animate-fade-up rounded-[30px] p-6 [animation-delay:120ms]">
                 <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--mauve-deep)]">
                   Comanda creata
                 </p>
@@ -144,7 +144,7 @@ export function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="soft-panel rounded-[30px] p-6">
+              <div className="soft-panel hover-card animate-fade-up rounded-[30px] p-6 [animation-delay:180ms]">
                 <pre className="whitespace-pre-wrap text-sm leading-7 text-[rgba(45,35,34,0.76)]">
                   {buildOrderMessage(result)}
                 </pre>
@@ -209,14 +209,15 @@ export function CheckoutPage() {
               <div className="space-y-3">
                 <h2 className="text-3xl font-semibold">Livrare</h2>
                 <div className="grid gap-3">
-                  {DELIVERY_METHODS.map((method) => (
+                  {DELIVERY_METHODS.map((method, index) => (
                     <label
                       key={method.id}
-                      className={`cursor-pointer rounded-[26px] border p-4 ${
+                      className={`choice-card animate-fade-up cursor-pointer rounded-[26px] border p-4 ${
                         customerDraft.deliveryMethod === method.id
                           ? "border-[rgba(106,80,104,0.34)] bg-[rgba(173,142,171,0.1)]"
                           : "border-[var(--line)] bg-white/82"
                       }`}
+                      style={{ animationDelay: `${120 + index * 70}ms` }}
                     >
                       <div className="flex items-start gap-3">
                         <input
@@ -243,14 +244,15 @@ export function CheckoutPage() {
               <div className="space-y-3">
                 <h2 className="text-3xl font-semibold">Plata</h2>
                 <div className="grid gap-3">
-                  {PAYMENT_METHODS.map((method) => (
+                  {PAYMENT_METHODS.map((method, index) => (
                     <label
                       key={method.id}
-                      className={`cursor-pointer rounded-[26px] border p-4 ${
+                      className={`choice-card animate-fade-up cursor-pointer rounded-[26px] border p-4 ${
                         customerDraft.paymentMethod === method.id
                           ? "border-[rgba(106,80,104,0.34)] bg-[rgba(173,142,171,0.1)]"
                           : "border-[var(--line)] bg-white/82"
                       }`}
+                      style={{ animationDelay: `${120 + index * 70}ms` }}
                     >
                       <div className="flex items-start gap-3">
                         <input
@@ -307,15 +309,16 @@ export function CheckoutPage() {
         </div>
 
         <aside className="space-y-6">
-          <div className="glass-panel rounded-[36px] p-6 sm:p-8">
+          <div className="glass-panel animate-fade-up rounded-[36px] p-6 sm:p-8 [animation-delay:90ms]">
             <p className="eyebrow text-[var(--mauve-deep)]">Rezumat</p>
             <h2 className="mt-5 text-4xl font-semibold">Cosul curent</h2>
             <div className="mt-6 space-y-3">
-              {detailedCart.map((item) =>
+              {detailedCart.map((item, index) =>
                 item ? (
                   <article
                     key={item.productId}
-                    className="rounded-[24px] border border-[var(--line)] bg-white/84 p-4"
+                    className="choice-card animate-fade-up rounded-[24px] border border-[var(--line)] bg-white/84 p-4"
+                    style={{ animationDelay: `${120 + index * 60}ms` }}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -347,7 +350,7 @@ export function CheckoutPage() {
             </p>
           </div>
 
-          <div className="soft-panel rounded-[36px] p-6 sm:p-8">
+          <div className="soft-panel hover-card animate-fade-up rounded-[36px] p-6 sm:p-8 [animation-delay:160ms]">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--mauve-deep)]">
               Asistenta directa
             </p>

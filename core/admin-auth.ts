@@ -6,13 +6,28 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 const ADMIN_COOKIE_NAME = "purrfect-admin";
 const ADMIN_SESSION_MAX_AGE = 60 * 60 * 12;
 const DEFAULT_ADMIN_PASSPHRASE = "purrfect-atelier";
+const DEFAULT_ADMIN_SESSION_SECRET = "change-this-admin-session-secret";
+
+function readAdminEnv(name: "ADMIN_PASSPHRASE" | "ADMIN_SESSION_SECRET", fallback: string) {
+  const value = process.env[name]?.trim();
+
+  if (value) {
+    return value;
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    return fallback;
+  }
+
+  throw new Error(`${name} must be configured in production.`);
+}
 
 function getAdminPassphrase() {
-  return process.env.ADMIN_PASSPHRASE ?? DEFAULT_ADMIN_PASSPHRASE;
+  return readAdminEnv("ADMIN_PASSPHRASE", DEFAULT_ADMIN_PASSPHRASE);
 }
 
 function getAdminSessionSecret() {
-  return process.env.ADMIN_SESSION_SECRET ?? "change-this-admin-session-secret";
+  return readAdminEnv("ADMIN_SESSION_SECRET", DEFAULT_ADMIN_SESSION_SECRET);
 }
 
 function sign(value: string) {

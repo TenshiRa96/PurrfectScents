@@ -5,13 +5,17 @@ import { useEffect, useEffectEvent, useMemo, useState, useTransition } from "rea
 
 import {
   CATEGORY_LABELS,
-  DEFAULT_PRODUCTS,
   DELIVERY_METHODS,
   PAYMENT_METHODS,
   type Product,
   type ProductAccent,
   type ProductCategory
 } from "@/core/catalog";
+import {
+  getCatalogFallbackImage,
+  getProductImage,
+  resolveProductImageSource
+} from "@/core/product-images";
 import { useStore } from "@/core/store";
 import { formatCurrency, slugify } from "@/core/utils";
 
@@ -155,7 +159,7 @@ function labelForMethod(id: string, source: Array<{ id: string; name: string }>)
 }
 
 export function AdminStudio() {
-  const { catalogState, deleteProduct, products, replaceProducts, upsertProduct } = useStore();
+  const { deleteProduct, products, replaceProducts, upsertProduct } = useStore();
   const [passphrase, setPassphrase] = useState("");
   const [checkingAccess, setCheckingAccess] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
@@ -170,6 +174,11 @@ export function AdminStudio() {
     () => products.find((product) => product.id === selectedId) ?? null,
     [products, selectedId]
   );
+  const previewImage = form.image.trim()
+    ? resolveProductImageSource(form.image)
+    : selectedProduct
+      ? getCatalogFallbackImage(selectedProduct.id) ?? getProductImage(selectedProduct)
+      : null;
 
   const checkSession = useEffectEvent(async () => {
     try {
@@ -402,18 +411,9 @@ export function AdminStudio() {
     reader.readAsDataURL(file);
   }
 
-  function restoreSeedCatalog() {
-    startTransition(() => {
-      void syncCatalog(DEFAULT_PRODUCTS, "Catalogul implicit a fost sincronizat in Supabase.").catch(
-        (syncError: unknown) => {
-          setFeedback(
-            syncError instanceof Error
-              ? syncError.message
-              : "Catalogul nu a putut fi sincronizat."
-          );
-        }
-      );
-    });
+  function clearCustomImage() {
+    updateField("image", "");
+    setFeedback("Imaginea proprie a fost eliminata. Dupa salvare ramane activa imaginea fallback.");
   }
 
   async function removeSelectedProductRequest() {
@@ -467,8 +467,8 @@ export function AdminStudio() {
           <p className="eyebrow text-[var(--mauve-deep)]">Atelier administrare</p>
           <h1 className="mt-5 text-5xl font-semibold">Backdoor protejat, conectat la Supabase.</h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[rgba(45,35,34,0.74)]">
-            Parola este validata server-side, iar modificarile de catalog si comenzile merg in
-            baza de date. Dupa primul login poti sincroniza seed data cu un singur click.
+            Parola este validata server-side, iar modificarile de catalog si comenzile merg direct
+            in baza de date, fara expunere in navigatia publica a site-ului.
           </p>
 
           <div className="mx-auto mt-8 max-w-md space-y-3">
@@ -514,9 +514,8 @@ export function AdminStudio() {
             </div>
 
             <div className="mt-4 rounded-[24px] border border-[var(--line)] bg-white/72 p-4 text-sm leading-7 text-[rgba(45,35,34,0.72)]">
-              {catalogState === "database"
-                ? "Catalogul afisat in shop este deja sincronizat cu Supabase."
-                : "Catalogul public foloseste seed data pana configurezi cheile NEXT_PUBLIC sau sincronizezi primul catalog in baza de date."}
+              Catalogul afisat in shop este sincronizat cu Supabase, iar imaginile lipsa sunt
+              completate automat din catalogul vizual al brandului.
             </div>
 
             <div className="mt-6 space-y-3">
@@ -564,17 +563,11 @@ export function AdminStudio() {
                   onChange={(event) => importFromFile(event.target.files?.[0] ?? null)}
                 />
               </label>
-              <button
-                type="button"
-                onClick={restoreSeedCatalog}
-                className="button-secondary justify-center"
-              >
-                Sincronizeaza seed data
-              </button>
             </div>
             <p className="mt-4 text-xs leading-6 text-[rgba(45,35,34,0.62)]">
-              Pentru imagini folosim momentan URL sau data URL salvate in baza de date. Pasul urmator
-              recomandat pentru productie este mutarea lor in Supabase Storage.
+              Daca un produs nu are imagine proprie, shop-ul foloseste automat fotografia lui din
+              catalog. Pentru productie, pasul urmator recomandat ramane mutarea upload-urilor in
+              Supabase Storage.
             </p>
           </div>
 
@@ -789,15 +782,25 @@ export function AdminStudio() {
             </label>
             <div className="space-y-2">
               <span className="text-sm font-semibold">Imagine produs</span>
-              <label className="button-secondary flex cursor-pointer justify-center">
-                Incarca imagine
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(event) => importImage(event.target.files?.[0] ?? null)}
-                />
-              </label>
+              <div className="flex flex-wrap gap-3">
+                <label className="button-secondary flex cursor-pointer justify-center">
+                  Incarca imagine
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => importImage(event.target.files?.[0] ?? null)}
+                  />
+                </label>
+                <button type="button" onClick={clearCustomImage} className="button-secondary">
+                  Revino la fallback
+                </button>
+              </div>
+              <p className="text-xs leading-6 text-[rgba(45,35,34,0.62)]">
+                Fisierele noi se urca in Supabase Storage. Daca lasi campul gol, storefront-ul va
+                folosi fotografia extrasa din catalog, atunci cand exista una pentru produsul
+                selectat.
+              </p>
             </div>
           </div>
 
@@ -823,11 +826,11 @@ export function AdminStudio() {
             ))}
           </div>
 
-          {form.image ? (
+          {previewImage ? (
             <div className="mt-6 overflow-hidden rounded-[28px] border border-[var(--line)] bg-white p-3">
               <div className="relative h-72 overflow-hidden rounded-[20px]">
                 <Image
-                  src={form.image}
+                  src={previewImage}
                   alt={form.name || "Preview"}
                   fill
                   unoptimized

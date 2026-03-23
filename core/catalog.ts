@@ -67,8 +67,7 @@ export const BRAND_FACTS = [
 export const CONTACT = {
   phone: "0762 553 539",
   facebook: "https://www.facebook.com/purrfectscents.ro",
-  site: "https://www.purrfectscents.ro",
-  adminPath: "/admin"
+  site: "https://www.purrfectscents.ro"
 };
 
 export const PAYMENT_METHODS: PaymentMethod[] = [

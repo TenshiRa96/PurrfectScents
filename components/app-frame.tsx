@@ -133,7 +133,7 @@ function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             </div>
           ) : (
             detailedCart.map((item) => (
-              <article key={item.productId} className="soft-panel rounded-[28px] p-4">
+              <article key={item.productId} className="soft-panel hover-card rounded-[28px] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--mauve-deep)]">
@@ -222,9 +222,9 @@ export function AppFrame({ children }: { children: ReactNode }) {
       <div className="relative">
         <div className="orb left-[8%] top-20 h-28 w-28 bg-[rgba(203,139,63,0.18)]" />
         <div className="orb right-[7%] top-[18rem] h-24 w-24 bg-[rgba(173,142,171,0.18)] [animation-delay:1.2s]" />
-        <header className="sticky top-0 z-30 border-b border-[rgba(65,42,45,0.08)] bg-[rgba(251,244,236,0.82)] backdrop-blur-xl">
+        <header className="animate-fade-up sticky top-0 z-30 border-b border-[rgba(65,42,45,0.08)] bg-[rgba(251,244,236,0.82)] backdrop-blur-xl">
           <div className="section-shell flex flex-wrap items-center justify-between gap-4 py-4">
-            <Link href="/" className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-3 transition-transform duration-300 hover:-translate-y-0.5">
               <span className="brand-ring flex h-14 w-14 items-center justify-center rounded-full bg-white">
                 <Image
                   src="/images/logo.svg"
@@ -245,8 +245,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
             <nav className="flex flex-wrap items-center gap-2 rounded-full border border-[var(--line)] bg-[rgba(255,255,255,0.66)] p-1">
               {[
                 { href: "/", label: "Acasă" },
-                { href: "/checkout", label: "Checkout" },
-                { href: "/admin", label: "Atelier" }
+                { href: "/checkout", label: "Checkout" }
               ].map((item) => {
                 const active = pathname === item.href;
 
@@ -254,7 +253,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                    className={`nav-pill rounded-full px-4 py-2 text-sm font-semibold ${
                       active
                         ? "bg-[var(--mauve-deep)] text-white"
                         : "text-[var(--ink)] hover:bg-white"
@@ -295,7 +294,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
                 {BRAND_FACTS.map((fact) => (
                   <span
                     key={fact}
-                    className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--mauve-deep)]"
+                    className="tag-chip rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--mauve-deep)]"
                   >
                     {fact}
                   </span>
@@ -328,7 +327,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
               </a>
             </div>
 
-            <div className="soft-panel rounded-[28px] p-5">
+            <div className="soft-panel hover-card rounded-[28px] p-5">
               <div className="flex items-center gap-2 text-[var(--berry)]">
                 <HeartIcon filled />
                 <p className="text-sm font-semibold uppercase tracking-[0.22em]">Cu grijă pentru feline</p>

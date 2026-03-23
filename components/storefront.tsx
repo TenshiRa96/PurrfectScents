@@ -47,12 +47,15 @@ function SparkleIcon() {
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, index }: { product: Product; index: number }) {
   const { addToCart, favorites, toggleFavorite } = useStore();
   const isFavorite = favorites.includes(product.id);
 
   return (
-    <article className="product-tile border border-[var(--line)] p-5">
+    <article
+      className="product-tile animate-fade-up border border-[var(--line)] p-5"
+      style={{ animationDelay: `${Math.min(index * 70, 420)}ms` }}
+    >
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--mauve-deep)]">
@@ -68,7 +71,7 @@ function ProductCard({ product }: { product: Product }) {
         <button
           type="button"
           onClick={() => toggleFavorite(product.id)}
-          className={`rounded-full border p-2 ${
+          className={`rounded-full border p-2 transition-transform duration-200 hover:-translate-y-0.5 hover:scale-105 ${
             isFavorite
               ? "border-[rgba(177,93,103,0.22)] bg-[rgba(177,93,103,0.12)] text-[var(--berry)]"
               : "border-[var(--line)] bg-white text-[rgba(45,35,34,0.58)]"
@@ -120,7 +123,7 @@ function ProductCard({ product }: { product: Product }) {
 }
 
 export function Storefront() {
-  const { addToCart, catalogState, favorites, products } = useStore();
+  const { addToCart, favorites, products } = useStore();
   const [activeCategory, setActiveCategory] = useState<"all" | ProductCategory>("all");
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
@@ -161,7 +164,7 @@ export function Storefront() {
   return (
     <div className="pb-16">
       <section className="section-shell pt-8 sm:pt-12">
-        <div className="glass-panel grid overflow-hidden rounded-[36px] lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="glass-panel animate-fade-up grid overflow-hidden rounded-[36px] lg:grid-cols-[1.1fr_0.9fr]">
           <div className="relative overflow-hidden p-6 sm:p-8 lg:p-10">
             <div className="grid-dots absolute inset-0 opacity-80" />
             <div className="relative max-w-2xl">
@@ -184,7 +187,7 @@ export function Storefront() {
               </div>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                <div className="soft-panel rounded-[26px] p-4">
+                <div className="soft-panel hover-card animate-fade-up rounded-[26px] p-4 [animation-delay:120ms]">
                   <p className="text-xs uppercase tracking-[0.2em] text-[rgba(45,35,34,0.54)]">
                     Favorite
                   </p>
@@ -193,7 +196,7 @@ export function Storefront() {
                   </p>
                   <p className="mt-1 text-sm text-[rgba(45,35,34,0.72)]">salvate local in browser</p>
                 </div>
-                <div className="soft-panel rounded-[26px] p-4">
+                <div className="soft-panel hover-card animate-fade-up rounded-[26px] p-4 [animation-delay:180ms]">
                   <p className="text-xs uppercase tracking-[0.2em] text-[rgba(45,35,34,0.54)]">
                     Colectii
                   </p>
@@ -202,7 +205,7 @@ export function Storefront() {
                     de la wardrobe fresheners la favoruri
                   </p>
                 </div>
-                <div className="soft-panel rounded-[26px] p-4">
+                <div className="soft-panel hover-card animate-fade-up rounded-[26px] p-4 [animation-delay:240ms]">
                   <p className="text-xs uppercase tracking-[0.2em] text-[rgba(45,35,34,0.54)]">
                     Impact
                   </p>
@@ -221,7 +224,8 @@ export function Storefront() {
               {featuredProducts.map((product, index) => (
                 <div
                   key={product.id}
-                  className={`soft-panel rounded-[28px] p-4 ${index === 0 ? "lg:translate-x-4" : ""}`}
+                  className={`soft-panel hover-card animate-fade-up rounded-[28px] p-4 ${index === 0 ? "lg:translate-x-4" : ""}`}
+                  style={{ animationDelay: `${180 + index * 90}ms` }}
                 >
                   <div className="grid gap-4 sm:grid-cols-[0.8fr_1.2fr] sm:items-center">
                     <ProductArtwork product={product} compact />
@@ -260,13 +264,12 @@ export function Storefront() {
             <p className="eyebrow text-[var(--mauve-deep)]">Catalog activ</p>
             <h2 className="section-title mt-5">Alege parfumul, forma si colectia potrivita.</h2>
             <p className="mt-4 text-sm leading-7 text-[rgba(45,35,34,0.76)]">
-              {catalogState === "database"
-                ? "Catalogul este sincronizat din Supabase, iar schimbarile facute in atelier apar direct in shop."
-                : "Catalogul foloseste seed data din proiect pana sincronizezi sau conectezi tabelul de produse din Supabase."}
+              Catalogul este sincronizat din Supabase, iar cardurile folosesc imaginile reale din
+              catalogul Purrfect Scents atunci cand produsul nu are inca o imagine proprie urcata.
             </p>
           </div>
 
-          <div className="soft-panel flex flex-col gap-3 rounded-[28px] p-4 sm:flex-row sm:items-center">
+          <div className="soft-panel animate-fade-up flex flex-col gap-3 rounded-[28px] p-4 [animation-delay:120ms] sm:flex-row sm:items-center">
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -283,7 +286,7 @@ export function Storefront() {
           <button
             type="button"
             onClick={() => setActiveCategory("all")}
-            className={`rounded-full px-4 py-2 text-sm font-semibold ${
+            className={`filter-pill rounded-full px-4 py-2 text-sm font-semibold ${
               activeCategory === "all"
                 ? "bg-[var(--mauve-deep)] text-white"
                 : "border border-[var(--line)] bg-white text-[var(--ink)]"
@@ -296,7 +299,7 @@ export function Storefront() {
               type="button"
               key={category}
               onClick={() => setActiveCategory(category)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold ${
+              className={`filter-pill rounded-full px-4 py-2 text-sm font-semibold ${
                 activeCategory === category
                   ? "bg-[var(--mauve-deep)] text-white"
                   : "border border-[var(--line)] bg-white text-[var(--ink)]"
@@ -308,8 +311,8 @@ export function Storefront() {
         </div>
 
         <div className="mt-8 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {filteredProducts.map((product, index) => (
+            <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>
 
@@ -321,7 +324,7 @@ export function Storefront() {
       </section>
 
       <section className="section-shell mt-16 grid gap-6 lg:grid-cols-[1fr_1.05fr]">
-        <div className="glass-panel rounded-[34px] p-6 sm:p-8">
+        <div className="glass-panel animate-fade-up rounded-[34px] p-6 sm:p-8">
           <p className="eyebrow text-[var(--mauve-deep)]">Comenzi speciale</p>
           <h2 className="mt-5 text-4xl font-semibold">
             Marturii si colectii sezoniere care merita un loc separat.
@@ -331,10 +334,11 @@ export function Storefront() {
             magazinul are produse gandite pentru personalizare si confirmare manuala.
           </p>
           <div className="mt-6 grid gap-4">
-            {madeToOrder.slice(0, 4).map((product) => (
+            {madeToOrder.slice(0, 4).map((product, index) => (
               <div
                 key={product.id}
-                className="soft-panel grid gap-4 rounded-[28px] p-4 sm:grid-cols-[0.8fr_1.2fr] sm:items-center"
+                className="soft-panel hover-card animate-fade-up grid gap-4 rounded-[28px] p-4 sm:grid-cols-[0.8fr_1.2fr] sm:items-center"
+                style={{ animationDelay: `${120 + index * 90}ms` }}
               >
                 <ProductArtwork product={product} compact />
                 <div>
@@ -356,12 +360,16 @@ export function Storefront() {
         </div>
 
         <div className="grid gap-6">
-          <div className="soft-panel rounded-[34px] p-6 sm:p-8">
+          <div className="soft-panel animate-fade-up rounded-[34px] p-6 sm:p-8 [animation-delay:90ms]">
             <p className="eyebrow text-[var(--mauve-deep)]">Plata si incredere</p>
             <h2 className="mt-5 text-4xl font-semibold">Metode populare in Romania, pregatite pentru activare.</h2>
             <div className="mt-6 space-y-3">
-              {PAYMENT_METHODS.map((method) => (
-                <article key={method.id} className="rounded-[24px] border border-[var(--line)] bg-white/80 p-4">
+              {PAYMENT_METHODS.map((method, index) => (
+                <article
+                  key={method.id}
+                  className="choice-card animate-fade-up rounded-[24px] border border-[var(--line)] bg-white/80 p-4"
+                  style={{ animationDelay: `${180 + index * 70}ms` }}
+                >
                   <div className="flex items-center justify-between gap-4">
                     <h3 className="text-xl font-semibold">{method.name}</h3>
                     <span
@@ -382,7 +390,7 @@ export function Storefront() {
             </div>
           </div>
 
-          <div className="glass-panel rounded-[34px] p-6 sm:p-8">
+          <div className="glass-panel animate-fade-up rounded-[34px] p-6 sm:p-8 [animation-delay:150ms]">
             <p className="eyebrow text-[var(--mauve-deep)]">Despre brand</p>
             <div className="mt-5 space-y-4">
               {BRAND_STORY.map((paragraph) => (
@@ -404,11 +412,15 @@ export function Storefront() {
       </section>
 
       <section className="section-shell mt-16 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="soft-panel rounded-[34px] p-6 sm:p-8">
+        <div className="soft-panel animate-fade-up rounded-[34px] p-6 sm:p-8">
           <p className="eyebrow text-[var(--mauve-deep)]">Intrebari frecvente</p>
           <div className="mt-5 space-y-4">
-            {FAQ.map((item) => (
-              <article key={item.question} className="rounded-[26px] border border-[var(--line)] bg-white/72 p-5">
+            {FAQ.map((item, index) => (
+              <article
+                key={item.question}
+                className="choice-card animate-fade-up rounded-[26px] border border-[var(--line)] bg-white/72 p-5"
+                style={{ animationDelay: `${140 + index * 70}ms` }}
+              >
                 <h3 className="text-2xl font-semibold">{item.question}</h3>
                 <p className="mt-2 text-sm leading-7 text-[rgba(45,35,34,0.74)]">{item.answer}</p>
               </article>
@@ -416,20 +428,17 @@ export function Storefront() {
           </div>
         </div>
 
-        <div className="glass-panel rounded-[34px] p-6 sm:p-8">
+        <div className="glass-panel animate-fade-up rounded-[34px] p-6 sm:p-8 [animation-delay:120ms]">
           <p className="eyebrow text-[var(--mauve-deep)]">Construieste comanda</p>
           <h2 className="mt-5 text-4xl font-semibold">Finalizeaza fara cont si revino usor data viitoare.</h2>
           <p className="mt-4 text-sm leading-7 text-[rgba(45,35,34,0.74)]">
             Datele de livrare raman locale pentru comenzile viitoare rapide, iar produsele si
-            comenzile confirmate merg in Supabase. Poti trece direct in checkout sau poti intra in
-            atelier pentru a actualiza catalogul live.
+            comenzile confirmate merg in Supabase. In felul acesta clientul comanda fara cont, dar
+            magazinul ramane administrat centralizat.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/checkout" className="button-primary">
               Checkout fara cont
-            </Link>
-            <Link href="/admin" className="button-secondary">
-              Atelier administrare
             </Link>
           </div>
         </div>

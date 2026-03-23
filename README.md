@@ -17,6 +17,7 @@ Copy `.env.example` to `.env.local` and fill in the values:
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `SUPABASE_SECRET_KEY`
+- `SUPABASE_PRODUCT_IMAGES_BUCKET` (optional, defaults to `product-images`)
 - `ADMIN_PASSPHRASE`
 - `ADMIN_SESSION_SECRET`
 
@@ -34,9 +35,7 @@ Legacy keys also work:
    - Secret key
 3. Open the SQL Editor and run the migration from:
    - `supabase/migrations/20260323120000_init_store.sql`
-4. After the app is running, open `/admin`, unlock the atelier, and click `Sincronizeaza seed data` once.
-   - This populates the `products` table from the catalog already stored in the codebase.
-5. Optional but recommended for future schema changes:
+4. Optional but recommended for future schema changes:
    - install the Supabase CLI
    - run `supabase init`
    - run `supabase login`
@@ -72,6 +71,15 @@ After that:
 
 This project is no longer static-export compatible because it uses API routes for admin writes and order creation, so deploy it on Vercel or another Node-capable host.
 
+## Catalogue images
+
+- storefront cards use `image_url` from Supabase when present
+- if a seeded product has no uploaded image yet, the UI falls back to the matching photo extracted from `docs/Catalogue.pdf`
+- admin-uploaded product images now go to Supabase Storage, not to `public/`
+- the app stores a lightweight storage reference in `products.image_url`
+- the bucket is created automatically on first upload with public read enabled
+- replacing or deleting a product also cleans up the old Storage object when it belongs to this app
+
 ## Optional GitHub workflow for database migrations
 
 For the safest setup, keep app deployment and database migration deployment separate:
@@ -88,9 +96,15 @@ If you later want fully automated schema releases, use the Supabase CLI with Git
 ## Admin access
 
 - route: `/admin`
-- default server fallback passphrase: `purrfect-atelier`
+- the route is intentionally not linked in the public storefront UI
+- set both `ADMIN_PASSPHRASE` and `ADMIN_SESSION_SECRET` in every production environment
 
-Change that immediately through `ADMIN_PASSPHRASE`.
+## How admin image uploads work
+
+- selecting an image in the atelier only prepares a local preview in the browser
+- when you save the product, the server uploads that file into Supabase Storage
+- the product row keeps a `storage://bucket/path` reference, which the storefront resolves into a public URL
+- images therefore persist across redeploys and are not tied to the Git repo or Vercel filesystem
 
 ## Run locally
 

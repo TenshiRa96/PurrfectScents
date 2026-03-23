@@ -18,11 +18,8 @@ import {
 import { fromProductRow, sortProducts } from "@/core/product-helpers";
 import { getBrowserSupabaseClient } from "@/core/supabase-public";
 
-type CatalogState = "loading" | "database" | "fallback";
-
 type StoreContextValue = {
   hydrated: boolean;
-  catalogState: CatalogState;
   products: Product[];
   cart: CartItem[];
   favorites: string[];
@@ -96,7 +93,6 @@ async function loadCatalogFromSupabase() {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
-  const [catalogState, setCatalogState] = useState<CatalogState>("loading");
   const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -129,19 +125,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
         if (!remoteProducts?.length) {
           setProducts(DEFAULT_PRODUCTS);
-          setCatalogState("fallback");
           return;
         }
 
         setProducts(remoteProducts);
-        setCatalogState("database");
       } catch {
         if (!active) {
           return;
         }
 
         setProducts(DEFAULT_PRODUCTS);
-        setCatalogState("fallback");
       }
     }
 
@@ -198,7 +191,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<StoreContextValue>(
     () => ({
       hydrated,
-      catalogState,
       products,
       cart,
       favorites,
@@ -272,7 +264,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             current.map((entry) => (entry.id === product.id ? product : entry))
           );
         });
-        setCatalogState("database");
       },
       deleteProduct(productId) {
         setProducts((current) => current.filter((product) => product.id !== productId));
@@ -281,11 +272,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       replaceProducts(nextProducts) {
         setProducts(sortProducts(nextProducts));
-        setCatalogState("database");
       }
     }),
     [
-      catalogState,
       cart,
       cartCount,
       customerDraft,
